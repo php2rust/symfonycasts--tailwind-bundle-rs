@@ -1,0 +1,37 @@
+[package]
+name = "php2rust-symfonycasts-tailwind-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfonycasts/tailwind-bundle: Tailwind CSS builds with the standalone Tailwind CLI, served through AssetMapper"
+autotests = false
+
+[lib]
+name = "tailwind_bundle"
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-asset-mapper = { workspace = true }
+symfony-config = { workspace = true }
+symfony-console = { workspace = true }
+symfony-dependency-injection = { workspace = true }
+symfony-deprecation-contracts = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-http-client = { workspace = true }
+symfony-http-kernel = { workspace = true }
+symfony-process = { workspace = true }
+
+[dev-dependencies]
+php-value = { workspace = true }
+rstest = { workspace = true }
+symfony-asset-mapper = { workspace = true }
+symfony-http-client = { workspace = true }
+symfony-process = { workspace = true }
+
+[lints]
+workspace = true

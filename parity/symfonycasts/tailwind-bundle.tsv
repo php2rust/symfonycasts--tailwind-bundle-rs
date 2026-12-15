@@ -1,13 +1,13 @@
 # symfonycasts/tailwind-bundle at 17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a: upstream test	method	status	rust test
-tests/AssetMapper/TailwindCssAssetCompilerTest.php	TailwindCssAssetCompilerTest::testCompile	pending	
+tests/AssetMapper/TailwindCssAssetCompilerTest.php	TailwindCssAssetCompilerTest::testCompile	ported	crates/tailwind-bundle/tests/asset_mapper/tailwind_css_asset_compiler_test.rs::testCompile
 tests/FunctionalTest.php	FunctionalTest::testBuiltCSSFileIsUsed	pending	
 tests/FunctionalTest.php	FunctionalTest::testExceptionNotThrownIfFileNotBuiltInTestEnv	pending	
 tests/FunctionalTest.php	FunctionalTest::testExceptionThrownIfFileNotBuiltInNonTestEnv	pending	
-tests/TailwindBinaryTest.php	TailwindBinaryTest::testBinaryIsDownloadedAndProcessCreated	pending	
-tests/TailwindBinaryTest.php	TailwindBinaryTest::testCustomBinaryUsed	pending	
-tests/TailwindBinaryTest.php	TailwindBinaryTest::testGetVersionFromBinary	pending	
-tests/TailwindBuilderTest.php	TailwindBuilderTest::testBuildProvidedInputFile	pending	
-tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithDefaultOptions	pending	
-tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithMinify	pending	
-tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithPostcss	pending	
-tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithV4	pending	
+tests/TailwindBinaryTest.php	TailwindBinaryTest::testBinaryIsDownloadedAndProcessCreated	ported	crates/tailwind-bundle/tests/tailwind_binary_test.rs::testBinaryIsDownloadedAndProcessCreated
+tests/TailwindBinaryTest.php	TailwindBinaryTest::testCustomBinaryUsed	ported	crates/tailwind-bundle/tests/tailwind_binary_test.rs::testCustomBinaryUsed
+tests/TailwindBinaryTest.php	TailwindBinaryTest::testGetVersionFromBinary	ported	crates/tailwind-bundle/tests/tailwind_binary_test.rs::testGetVersionFromBinary
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testBuildProvidedInputFile	ported	crates/tailwind-bundle/tests/tailwind_builder_test.rs::testBuildProvidedInputFile
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithDefaultOptions	ported	crates/tailwind-bundle/tests/tailwind_builder_test.rs::testIntegrationWithDefaultOptions
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithMinify	ported	crates/tailwind-bundle/tests/tailwind_builder_test.rs::testIntegrationWithMinify
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithPostcss	ported	crates/tailwind-bundle/tests/tailwind_builder_test.rs::testIntegrationWithPostcss
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithV4	ported	crates/tailwind-bundle/tests/tailwind_builder_test.rs::testIntegrationWithV4
