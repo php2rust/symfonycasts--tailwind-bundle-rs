@@ -3,3 +3,5 @@
 /oracle/out/
 __pycache__/
 /.cargo/config.toml
+/crates/tailwind-bundle/tests/fixtures/var/
+/crates/tailwind-bundle/tests/fixtures/download/
