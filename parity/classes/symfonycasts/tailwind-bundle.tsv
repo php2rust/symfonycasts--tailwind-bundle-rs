@@ -1,0 +1,9 @@
+# symfonycasts/tailwind-bundle at 17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a: upstream file	classes	code lines	status	rust files
+config/services.php	-	40	pending	
+src/AssetMapper/TailwindCssAssetCompiler.php	TailwindCssAssetCompiler	26	pending	
+src/Command/TailwindBuildCommand.php	TailwindBuildCommand	51	pending	
+src/Command/TailwindInitCommand.php	TailwindInitCommand	91	pending	
+src/DependencyInjection/TailwindExtension.php	TailwindExtension	86	pending	
+src/SymfonycastsTailwindBundle.php	SymfonycastsTailwindBundle	11	pending	
+src/TailwindBinary.php	TailwindBinary	156	pending	
+src/TailwindBuilder.php	TailwindBuilder	143	pending	

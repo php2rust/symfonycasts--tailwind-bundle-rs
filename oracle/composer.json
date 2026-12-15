@@ -1,0 +1,16 @@
+{
+    "description": "The PHP oracle's packages: symfonycasts/tailwind-bundle at the version this port follows, with its require and require-dev (without phpunit, a test tool) at the versions php2rust/symfony--symfony-rs pins (installed by scripts/record.sh into upstream/oracle-vendor).",
+    "require": {
+        "symfonycasts/tailwind-bundle": "0.12.0",
+        "symfony/asset-mapper": "8.1.9",
+        "symfony/cache": "8.1.10",
+        "symfony/console": "8.1.9",
+        "symfony/filesystem": "8.1.9",
+        "symfony/framework-bundle": "8.1.10",
+        "symfony/http-client": "8.1.9",
+        "symfony/process": "8.1.10"
+    },
+    "config": {
+        "allow-plugins": false
+    }
+}

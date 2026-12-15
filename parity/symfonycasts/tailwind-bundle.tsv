@@ -1,0 +1,13 @@
+# symfonycasts/tailwind-bundle at 17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a: upstream test	method	status	rust test
+tests/AssetMapper/TailwindCssAssetCompilerTest.php	TailwindCssAssetCompilerTest::testCompile	pending	
+tests/FunctionalTest.php	FunctionalTest::testBuiltCSSFileIsUsed	pending	
+tests/FunctionalTest.php	FunctionalTest::testExceptionNotThrownIfFileNotBuiltInTestEnv	pending	
+tests/FunctionalTest.php	FunctionalTest::testExceptionThrownIfFileNotBuiltInNonTestEnv	pending	
+tests/TailwindBinaryTest.php	TailwindBinaryTest::testBinaryIsDownloadedAndProcessCreated	pending	
+tests/TailwindBinaryTest.php	TailwindBinaryTest::testCustomBinaryUsed	pending	
+tests/TailwindBinaryTest.php	TailwindBinaryTest::testGetVersionFromBinary	pending	
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testBuildProvidedInputFile	pending	
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithDefaultOptions	pending	
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithMinify	pending	
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithPostcss	pending	
+tests/TailwindBuilderTest.php	TailwindBuilderTest::testIntegrationWithV4	pending	
