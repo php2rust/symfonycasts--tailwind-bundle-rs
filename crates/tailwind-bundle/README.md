@@ -10,9 +10,7 @@ not affiliated with or endorsed by SymfonyCasts or Tailwind Labs.
 
 Each PHP file ported adds a row here; nothing outside this table is
 claimed. The per-test status is in
-`parity/symfonycasts/tailwind-bundle.tsv` (9 of 12 ported; the 3
-`FunctionalTest` tests are pending: they need AssetMapper's run-time
-services in a booted kernel, which symfony-rs does not construct yet).
+`parity/symfonycasts/tailwind-bundle.tsv` (12 of 12 ported).
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -21,6 +19,7 @@ services in a booted kernel, which symfony-rs does not construct yet).
 | `TailwindCssAssetCompiler`: supports the configured input files (with their built file in non-strict mode), gives the built CSS | `src/AssetMapper/TailwindCssAssetCompiler.php` | TailwindCssAssetCompilerTest::testCompile |
 | `tailwind:build` and `tailwind:init` | `src/Command/*.php` | Ported, no upstream tests |
 | `TailwindExtension` (the `symfonycasts_tailwind` tree, `strict_mode` from `kernel.environment`), `config/services.php`, `SymfonycastsTailwindBundle`; run-time constructors of `tailwind.builder` and `tailwind.css_asset_compiler` (`dependency_injection::service_objects::register_classes`) | `src/DependencyInjection/TailwindExtension.php`, `config/services.php`, `src/SymfonycastsTailwindBundle.php` | Used by symfony--ux-rs's ux-toolkit preview kernel tests |
+| `FunctionalTest`'s kernel: the input CSS file served by AssetMapper with the built file in it (its `url()` compiled), the error when the file is not built outside the `test` environment, none in it | `tests/fixtures/TailwindTestKernel.php` | FunctionalTest (3; the kernel's services wired by hand: symfony-rs builds no run-time AssetMapper services, see `tests/functional_test.rs`) |
 
 Differences from PHP:
 
