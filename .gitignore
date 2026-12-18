@@ -5,3 +5,4 @@ __pycache__/
 /.cargo/config.toml
 /crates/tailwind-bundle/tests/fixtures/var/
 /crates/tailwind-bundle/tests/fixtures/download/
+/crates/tailwind-bundle/tests/fixtures/assets/images/

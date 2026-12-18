@@ -8,5 +8,7 @@ crates/tailwind-bundle/src/symfonycasts_tailwind_bundle.rs	symfonycasts/tailwind
 crates/tailwind-bundle/src/tailwind_binary.rs	symfonycasts/tailwind-bundle	src/TailwindBinary.php	17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a
 crates/tailwind-bundle/src/tailwind_builder.rs	symfonycasts/tailwind-bundle	src/TailwindBuilder.php	17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a
 crates/tailwind-bundle/tests/asset_mapper/tailwind_css_asset_compiler_test.rs	symfonycasts/tailwind-bundle	tests/AssetMapper/TailwindCssAssetCompilerTest.php	17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a
+crates/tailwind-bundle/tests/functional_test.rs	symfonycasts/tailwind-bundle	tests/FunctionalTest.php	17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a
+crates/tailwind-bundle/tests/functional_test.rs	symfonycasts/tailwind-bundle	tests/fixtures/TailwindTestKernel.php	17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a
 crates/tailwind-bundle/tests/tailwind_binary_test.rs	symfonycasts/tailwind-bundle	tests/TailwindBinaryTest.php	17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a
 crates/tailwind-bundle/tests/tailwind_builder_test.rs	symfonycasts/tailwind-bundle	tests/TailwindBuilderTest.php	17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a

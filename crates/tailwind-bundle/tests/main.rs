@@ -11,6 +11,7 @@
 )]
 
 mod asset_mapper;
+mod functional_test;
 mod support;
 mod tailwind_binary_test;
 mod tailwind_builder_test;
