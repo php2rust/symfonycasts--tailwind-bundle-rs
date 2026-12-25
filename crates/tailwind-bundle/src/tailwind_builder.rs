@@ -48,6 +48,8 @@ pub struct TailwindBuilderArgs {
     pub post_css_config_path: Option<String>,
     /// `$binaryPlatform` (default `'auto'`).
     pub binary_platform: String,
+    /// `$processTimeout`, in seconds (default 60); 0 disables it.
+    pub process_timeout: i64,
     /// The HTTP client of the binary download; `null`, as the builder
     /// passes it, makes `HttpClient::create()`.
     pub http_client: Option<SharedHttpClient>,
@@ -70,6 +72,7 @@ impl TailwindBuilderArgs {
             config_path: "tailwind.config.js".to_owned(),
             post_css_config_path: None,
             binary_platform: "auto".to_owned(),
+            process_timeout: 60,
             http_client: None,
         }
     }
@@ -94,7 +97,7 @@ pub struct BuildOptions {
     pub post_css_config_file: Option<String>,
 }
 
-/// `class TailwindBuilder` (`@final`).
+/// `final class TailwindBuilder` (`@internal`).
 pub struct TailwindBuilder {
     project_root_dir: String,
     input_paths: Vec<String>,
@@ -104,6 +107,7 @@ pub struct TailwindBuilder {
     config_path: String,
     post_css_config_path: Option<String>,
     binary_platform: String,
+    process_timeout: i64,
     http_client: Option<SharedHttpClient>,
     binary: Mutex<Option<Arc<TailwindBinary>>>,
 }
@@ -119,6 +123,7 @@ impl fmt::Debug for TailwindBuilder {
             .field("config_path", &self.config_path)
             .field("post_css_config_path", &self.post_css_config_path)
             .field("binary_platform", &self.binary_platform)
+            .field("process_timeout", &self.process_timeout)
             .finish_non_exhaustive()
     }
 }
@@ -141,6 +146,7 @@ impl TailwindBuilder {
             config_path: args.config_path,
             post_css_config_path: args.post_css_config_path,
             binary_platform: args.binary_platform,
+            process_timeout: args.process_timeout,
             http_client: args.http_client,
             binary: Mutex::new(None),
         };
@@ -229,6 +235,8 @@ impl TailwindBuilder {
             // setting an input stream causes the command to "wait" for the watch
             let input_stream = InputStream::default();
             process.set_input(Some(Input::from(input_stream)))?;
+        } else {
+            process.set_timeout(timeout(self.process_timeout))?;
         }
 
         if let Some(io) = output {
@@ -365,6 +373,19 @@ impl TailwindBuilder {
                     "The PostCSS config file \"{post_css_config_path}\" does not exist."
                 ))
             })
+    }
+}
+
+/// `$timeout ?: null`, in seconds.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "PHP gives the int to a float parameter"
+)]
+const fn timeout(seconds: i64) -> Option<f64> {
+    if seconds == 0 {
+        None
+    } else {
+        Some(seconds as f64)
     }
 }
 

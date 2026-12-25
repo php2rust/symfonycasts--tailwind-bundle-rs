@@ -1,9 +1,11 @@
-//! The `Command` namespace, and what its two commands share.
+//! The `Command` namespace, and what its commands share.
 //!
 //! Upstream: none
 
 pub mod tailwind_build_command;
+mod tailwind_config_command;
 pub mod tailwind_init_command;
+pub mod tailwind_update_command;
 
 use std::thread;
 use std::time::Duration;

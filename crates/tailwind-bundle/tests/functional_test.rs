@@ -1,15 +1,12 @@
-//! Port of tests/FunctionalTest.php, on tests/fixtures/TailwindTestKernel.php.
+//! Port of tests/FunctionalTest.php.
 //!
 //! symfony-rs builds no run-time `AssetMapper` services in a booted
-//! kernel, so [`TailwindTestKernel`] is the kernel's services wired by
+//! kernel, so [`AssetMapperKernel`] is the kernel's services wired by
 //! hand, as symfony-rs's own `AssetMapper` tests wire
 //! `AssetMapperTestAppKernel`:
 //!
-//! - the bundle's services come from the bundle itself:
-//!   `TailwindExtension` loads the kernel's `symfonycasts_tailwind`
-//!   configuration into a container, which makes `tailwind.builder` and
-//!   `tailwind.css_asset_compiler` with the bundle's constructors
-//!   (`strict_mode` is the extension's, from `kernel.environment`);
+//! - the bundle's services come from the bundle itself (see
+//!   [`TailwindTestKernel`]);
 //! - the `AssetMapper` services are those of `FrameworkBundle`'s
 //!   `asset_mapper.php` for the kernel's `framework.asset_mapper`
 //!   configuration (`paths: [fixtures/assets]` and the defaults:
@@ -19,12 +16,12 @@
 //!   compilers.
 //!
 //! The kernel's project directory is `tests/fixtures`, so that
-//! `BUILT_CSS_FILE` (`var/tailwind/app.built.css`) is in the ignored
+//! `BUILT_CSS_DIR` (`var/tailwind`) is in the ignored
 //! `fixtures/var`; upstream's is the package root. `images/penguin.png`,
 //! which `app.built.css` refers to, is a binary file: the tests write it
 //! (`fixtures/assets/images` is ignored).
 //!
-//! Upstream: symfonycasts/tailwind-bundle tests/FunctionalTest.php tests/fixtures/TailwindTestKernel.php
+//! Upstream: symfonycasts/tailwind-bundle tests/FunctionalTest.php
 
 #![expect(
     clippy::disallowed_types,
@@ -46,20 +43,16 @@ use symfony_asset_mapper::{
     AssetMapper, AssetMapperCompiler, AssetMapperInterface, AssetMapperRepository,
     CompiledAssetMapperConfigReader, RepositoryOptions,
 };
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_dependency_injection::extension::ExtensionInterface as _;
-use tailwind_bundle::dependency_injection::service_objects::{
-    TailwindCssAssetCompilerObject, register_classes,
-};
-use tailwind_bundle::dependency_injection::tailwind_extension::TailwindExtension;
+use tailwind_bundle::dependency_injection::service_objects::TailwindCssAssetCompilerObject;
 
 use crate::support::{fixtures, serial};
+use crate::tailwind_test_kernel::TailwindTestKernel;
 
-/// `self::BUILT_CSS_FILE`.
-fn built_css_file() -> String {
-    format!("{}/var/tailwind/app.built.css", fixtures())
+/// `(new Filesystem())->dumpFile(self::BUILT_CSS_DIR.$file, $css)`.
+fn dump_built_css(file: &str, css: &str) {
+    let built_css_dir = format!("{}/var/tailwind", fixtures());
+    fs::create_dir_all(&built_css_dir).unwrap();
+    fs::write(format!("{built_css_dir}/{file}"), css).unwrap();
 }
 
 /// `setUp()`: `(new Filesystem())->remove(__DIR__.'/../var')`.
@@ -71,41 +64,26 @@ fn set_up() {
     fs::write(format!("{images}/penguin.png"), b"\x89PNG\r\n\x1a\npenguin").unwrap();
 }
 
-/// The services of the booted `TailwindTestKernel` that the tests use.
-struct TailwindTestKernel {
+/// The `AssetMapper` services of the booted `TailwindTestKernel`.
+struct AssetMapperKernel {
     asset_mapper: Arc<AssetMapper>,
 }
 
-impl TailwindTestKernel {
-    /// `self::bootKernel(['environment' => $environment])` (debug mode).
-    fn boot(environment: &str) -> Self {
+impl AssetMapperKernel {
+    /// `self::bootKernel(['environment' => $environment, 'tailwind_config'
+    /// => $tailwindConfig])`.
+    fn boot(environment: &str, tailwind_config: Option<PhpArray>) -> Self {
         let project_dir = fixtures();
         let cache_dir = format!("{project_dir}/var/cache/{environment}");
 
-        // the bundle's services, through its extension
-        let mut registry = ClassRegistry::new();
-        register_classes(&mut registry);
-        let mut container = ContainerBuilder::new();
-        container.set_class_registry(Arc::new(registry));
-        container
-            .set_parameter("kernel.project_dir", project_dir.as_str())
-            .unwrap();
-        container
-            .set_parameter("kernel.environment", environment)
-            .unwrap();
-        container.set_parameter("kernel.debug", true).unwrap();
-        let config: PhpArray = php_array![
-            "input_css" => php_array![format!("{project_dir}/assets/styles/app.css")],
-            "binary_version" => "v3.4.17",
-        ];
-        TailwindExtension::new()
-            .load(&[config], &mut container)
-            .unwrap();
-        let tailwind_compiler = container
-            .get("tailwind.css_asset_compiler", InvalidBehavior::Exception)
-            .unwrap()
-            .and_then(|value| TailwindCssAssetCompilerObject::of(&value))
-            .unwrap();
+        let tailwind_compiler = TailwindTestKernel {
+            environment,
+            project_dir: &project_dir,
+            tailwind_config,
+            version_finder_releases: None,
+        }
+        .get(".tailwind.css_asset_compiler");
+        let tailwind_compiler = TailwindCssAssetCompilerObject::of(&tailwind_compiler).unwrap();
 
         // FrameworkBundle's asset_mapper.php
         let missing_import_mode = MissingImportMode::Warn;
@@ -166,7 +144,7 @@ impl TailwindTestKernel {
 fn testExceptionThrownIfFileNotBuiltInNonTestEnv() {
     let _serial = serial();
     set_up();
-    let kernel = TailwindTestKernel::boot("dev");
+    let kernel = AssetMapperKernel::boot("dev", None);
     let asset_mapper = &kernel.asset_mapper;
 
     // expectException(\RuntimeException::class): AssetMapper's own
@@ -193,25 +171,22 @@ fn testExceptionThrownIfFileNotBuiltInNonTestEnv() {
 fn testExceptionNotThrownIfFileNotBuiltInTestEnv() {
     let _serial = serial();
     set_up();
-    let kernel = TailwindTestKernel::boot("test");
+    let kernel = AssetMapperKernel::boot("test", None);
     let asset_mapper = &kernel.asset_mapper;
 
     asset_mapper.get_asset(b"styles/app.css").unwrap();
 }
 
 #[test]
-fn testBuiltCSSFileIsUsed() {
+fn testBuiltCSSFileIsUsedWithV3() {
     let _serial = serial();
     set_up();
-    let built_css_file = built_css_file();
-    fs::create_dir_all(format!("{}/var/tailwind", fixtures())).unwrap();
-    fs::write(
-        &built_css_file,
+    dump_built_css(
+        "app.built.css",
         "body {\n    padding: 17px;\n    background-image: url('../images/penguin.png');\n}",
-    )
-    .unwrap();
+    );
 
-    let kernel = TailwindTestKernel::boot("test");
+    let kernel = AssetMapperKernel::boot("test", None);
     let asset_mapper = &kernel.asset_mapper;
 
     let asset = asset_mapper.get_asset(b"styles/app.css").unwrap().unwrap();
@@ -219,6 +194,26 @@ fn testBuiltCSSFileIsUsed() {
     assert!(content.contains("padding: 17px"), "{content}");
     // verify the core CSS compiler that handles url() was executed
     assert!(has_digested_penguin(&content), "{content}");
+}
+
+#[test]
+fn testBuiltCSSFileIsUsedWithV4() {
+    let _serial = serial();
+    set_up();
+    dump_built_css("v4.built.css", "body {\n    background-color: black;\n}");
+
+    let kernel = AssetMapperKernel::boot(
+        "test",
+        Some(php_array![
+            "input_css" => php_array![format!("{}/assets/styles/v4.css", fixtures())],
+            "binary_version" => "v4.0.7",
+        ]),
+    );
+    let asset_mapper = &kernel.asset_mapper;
+
+    let asset = asset_mapper.get_asset(b"styles/v4.css").unwrap().unwrap();
+    let content = String::from_utf8(asset.content.clone().unwrap()).unwrap();
+    assert!(content.contains("background-color: black"), "{content}");
 }
 
 /// `/penguin-[a-f0-9]{32}|[\w\d-]{7}\.png/`.

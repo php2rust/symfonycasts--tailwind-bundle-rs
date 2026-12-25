@@ -13,6 +13,12 @@ pub enum Class {
     Runtime,
     /// `\InvalidArgumentException`.
     InvalidArgument,
+    /// `\LogicException`.
+    Logic,
+    /// `\TypeError`.
+    TypeError,
+    /// `\Error`.
+    Error,
     /// `\Exception`: an unknown platform or architecture.
     Exception,
     /// An exception of symfony/http-client or its contracts (the binary
@@ -21,6 +27,9 @@ pub enum Class {
     /// An exception of symfony/process; its message is kept, its class
     /// is not.
     Process,
+    /// An exception of symfony/yaml (the bundle's configuration file); its
+    /// message is kept, its class is not.
+    Yaml,
     /// A PHP warning of a file function (`mkdir()`, `fopen()`,
     /// `fwrite()`, `file_get_contents()`), which PHP reports and goes on
     /// from; here the call fails.
@@ -34,9 +43,13 @@ impl Class {
         match self {
             Self::Runtime => "RuntimeException",
             Self::InvalidArgument => "InvalidArgumentException",
+            Self::Logic => "LogicException",
+            Self::TypeError => "TypeError",
+            Self::Error => "Error",
             Self::Exception => "Exception",
             Self::HttpClient => "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
             Self::Process => "Symfony\\Component\\Process\\Exception\\ExceptionInterface",
+            Self::Yaml => "Symfony\\Component\\Yaml\\Exception\\ExceptionInterface",
             Self::Warning => "ErrorException",
         }
     }

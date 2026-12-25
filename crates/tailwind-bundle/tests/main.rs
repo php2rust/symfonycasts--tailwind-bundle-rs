@@ -11,7 +11,10 @@
 )]
 
 mod asset_mapper;
+mod command;
 mod functional_test;
 mod support;
 mod tailwind_binary_test;
 mod tailwind_builder_test;
+mod tailwind_test_kernel;
+mod tailwind_version_finder_test;

@@ -1,8 +1,5 @@
 //! Port of tests/AssetMapper/TailwindCssAssetCompilerTest.php.
 //!
-//! Upstream's `TailwindBuilder` mock is [`MockBuilder`]: it answers as
-//! the mock is configured, and counts the calls the mock expects once.
-//!
 //! Upstream: symfonycasts/tailwind-bundle tests/AssetMapper/TailwindCssAssetCompilerTest.php
 
 #![expect(
@@ -10,40 +7,43 @@
     reason = "the compiler takes its builder as Arc, as a shared service"
 )]
 
-use std::iter;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, MutexGuard};
+use std::{fs, iter};
 
 use symfony_asset_mapper::compiler::AssetCompilerInterface;
 use symfony_asset_mapper::{AssetMapperInterface, Assets, MappedAsset, MappedAssetArgs};
-use tailwind_bundle::asset_mapper::tailwind_css_asset_compiler::{
-    TailwindBuilderInterface, TailwindCssAssetCompiler,
-};
-use tailwind_bundle::php;
+use tailwind_bundle::asset_mapper::tailwind_css_asset_compiler::TailwindCssAssetCompiler;
+use tailwind_bundle::{TailwindBuilder, TailwindBuilderArgs, php};
 
-use crate::support::tests_dir;
+use crate::support::{fixtures, serial, tests_dir};
 
-/// `$this->createMock(TailwindBuilder::class)` as the test configures it.
-#[derive(Default)]
-struct MockBuilder {
-    internal_output_css_path_calls: AtomicUsize,
-    output_css_content_calls: AtomicUsize,
+/// `$this->varDir`, with the built file: made by `setUp()`, removed by
+/// `tearDown()`.
+struct VarDir {
+    path: String,
+    _serial: MutexGuard<'static, ()>,
 }
 
-impl TailwindBuilderInterface for MockBuilder {
-    fn get_input_css_paths(&self) -> Vec<String> {
-        vec![php::realpath(&format!("{}/fixtures/assets/styles/app.css", tests_dir())).unwrap()]
+impl VarDir {
+    fn set_up() -> Self {
+        let serial = serial();
+        let path = format!("{}/var/tailwind", fixtures());
+        fs::create_dir_all(&path).unwrap();
+        fs::write(
+            format!("{path}/app.built.css"),
+            "output content from Tailwind",
+        )
+        .unwrap();
+        Self {
+            path,
+            _serial: serial,
+        }
     }
+}
 
-    fn get_internal_output_css_path(&self, _input_path: &str) -> String {
-        self.internal_output_css_path_calls
-            .fetch_add(1, Ordering::SeqCst);
-        String::new()
-    }
-
-    fn get_output_css_content(&self, _input_file: &str) -> tailwind_bundle::Result<Vec<u8>> {
-        self.output_css_content_calls.fetch_add(1, Ordering::SeqCst);
-        Ok(b"output content from Tailwind".to_vec())
+impl Drop for VarDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.path);
     }
 }
 
@@ -90,9 +90,17 @@ fn asset(logical_path: &str, source_path: &str) -> MappedAsset {
 
 #[test]
 fn testCompile() {
-    let builder = Arc::new(MockBuilder::default());
+    let var_dir = VarDir::set_up();
+    let project_dir = php::realpath(&fixtures()).unwrap();
+    let mut args = TailwindBuilderArgs::new(
+        project_dir.as_str(),
+        vec![format!("{project_dir}/assets/styles/app.css")],
+        var_dir.path.as_str(),
+    );
+    args.binary_version = Some("v3.4.17".to_owned());
+    let builder = TailwindBuilder::new(args).unwrap();
 
-    let compiler = TailwindCssAssetCompiler::new(builder.clone(), true);
+    let compiler = TailwindCssAssetCompiler::new(Arc::new(builder), true);
     let dir = format!("{}/asset_mapper", tests_dir());
     let asset1 = asset(
         "styles/other.css",
@@ -112,11 +120,4 @@ fn testCompile() {
             .compile(b"input content", &asset2, &MockAssetMapper)
             .unwrap()
     );
-    assert_eq!(
-        1,
-        builder
-            .internal_output_css_path_calls
-            .load(Ordering::SeqCst)
-    );
-    assert_eq!(1, builder.output_css_content_calls.load(Ordering::SeqCst));
 }

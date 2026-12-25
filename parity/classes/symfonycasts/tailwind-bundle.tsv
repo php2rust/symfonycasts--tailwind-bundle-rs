@@ -1,9 +1,11 @@
-# symfonycasts/tailwind-bundle at 17c85e25d3ceb54b8599e8ca4c5b67c485f2a48a: upstream file	classes	code lines	status	rust files
-config/services.php	-	40	ported	crates/tailwind-bundle/src/config/services.rs
+# symfonycasts/tailwind-bundle at 9b0afba9144e5f8fbffe01282c054e835bedd0a0: upstream file	classes	code lines	status	rust files
+config/services.php	-	54	ported	crates/tailwind-bundle/src/config/services.rs
 src/AssetMapper/TailwindCssAssetCompiler.php	TailwindCssAssetCompiler	26	ported	crates/tailwind-bundle/src/asset_mapper/tailwind_css_asset_compiler.rs
 src/Command/TailwindBuildCommand.php	TailwindBuildCommand	51	ported	crates/tailwind-bundle/src/command/tailwind_build_command.rs
-src/Command/TailwindInitCommand.php	TailwindInitCommand	91	ported	crates/tailwind-bundle/src/command/tailwind_init_command.rs
-src/DependencyInjection/TailwindExtension.php	TailwindExtension	86	ported	crates/tailwind-bundle/src/dependency_injection/tailwind_extension.rs
-src/SymfonycastsTailwindBundle.php	SymfonycastsTailwindBundle	11	ported	crates/tailwind-bundle/src/symfonycasts_tailwind_bundle.rs
-src/TailwindBinary.php	TailwindBinary	156	ported	crates/tailwind-bundle/src/tailwind_binary.rs
-src/TailwindBuilder.php	TailwindBuilder	143	ported	crates/tailwind-bundle/src/tailwind_builder.rs
+src/Command/TailwindConfigCommand.php	TailwindConfigCommand	29	ported	crates/tailwind-bundle/src/command/tailwind_config_command.rs
+src/Command/TailwindInitCommand.php	TailwindInitCommand	111	ported	crates/tailwind-bundle/src/command/tailwind_init_command.rs
+src/Command/TailwindUpdateCommand.php	TailwindUpdateCommand	47	ported	crates/tailwind-bundle/src/command/tailwind_update_command.rs
+src/SymfonycastsTailwindBundle.php	SymfonycastsTailwindBundle	80	ported	crates/tailwind-bundle/src/symfonycasts_tailwind_bundle.rs
+src/TailwindBinary.php	TailwindBinary	183	ported	crates/tailwind-bundle/src/tailwind_binary.rs
+src/TailwindBuilder.php	TailwindBuilder	146	ported	crates/tailwind-bundle/src/tailwind_builder.rs
+src/TailwindVersionFinder.php	TailwindVersionFinder	91	ported	crates/tailwind-bundle/src/tailwind_version_finder.rs

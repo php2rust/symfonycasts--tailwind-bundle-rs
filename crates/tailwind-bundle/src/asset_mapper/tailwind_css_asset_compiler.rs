@@ -2,10 +2,6 @@
 //! intercepts the "input" Tailwind CSS file and changes its contents to
 //! the built version.
 //!
-//! It reads the builder through [`TailwindBuilderInterface`], the three
-//! `TailwindBuilder` methods it calls, so that a test can stand in for the
-//! builder as upstream's mock does.
-//!
 //! Upstream: symfonycasts/tailwind-bundle src/AssetMapper/TailwindCssAssetCompiler.php
 
 #![expect(
@@ -13,65 +9,32 @@
     reason = "the builder is a shared service (Arc)"
 )]
 
-use std::fmt;
 use std::sync::Arc;
 
 use symfony_asset_mapper::compiler::AssetCompilerInterface;
 use symfony_asset_mapper::exception::{Class as AssetMapperClass, Error as AssetMapperError};
 use symfony_asset_mapper::{AssetMapperInterface, MappedAsset};
 
-use crate::exception::{Class, Error, Result};
+use crate::exception::{Class, Error};
 use crate::php;
 use crate::tailwind_builder::TailwindBuilder;
 
 /// `TailwindCssAssetCompiler::class`.
 pub const CLASS: &str = "Symfonycasts\\TailwindBundle\\AssetMapper\\TailwindCssAssetCompiler";
 
-/// What the compiler calls on its `TailwindBuilder`.
-pub trait TailwindBuilderInterface: Send + Sync {
-    /// `getInputCssPaths()`.
-    fn get_input_css_paths(&self) -> Vec<String>;
-
-    /// `getInternalOutputCssPath($inputPath)`.
-    fn get_internal_output_css_path(&self, input_path: &str) -> String;
-
-    /// `getOutputCssContent($inputFile)`.
-    fn get_output_css_content(&self, input_file: &str) -> Result<Vec<u8>>;
-}
-
-impl TailwindBuilderInterface for TailwindBuilder {
-    fn get_input_css_paths(&self) -> Vec<String> {
-        Self::get_input_css_paths(self).to_vec()
-    }
-
-    fn get_internal_output_css_path(&self, input_path: &str) -> String {
-        Self::get_internal_output_css_path(self, input_path)
-    }
-
-    fn get_output_css_content(&self, input_file: &str) -> Result<Vec<u8>> {
-        Self::get_output_css_content(self, input_file)
-    }
-}
-
-/// `class TailwindCssAssetCompiler implements AssetCompilerInterface`.
+/// `final class TailwindCssAssetCompiler implements AssetCompilerInterface`
+/// (`@internal`).
+#[derive(Debug)]
 pub struct TailwindCssAssetCompiler {
-    tailwind_builder: Arc<dyn TailwindBuilderInterface>,
+    tailwind_builder: Arc<TailwindBuilder>,
     strict_mode: bool,
-}
-
-impl fmt::Debug for TailwindCssAssetCompiler {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("TailwindCssAssetCompiler")
-            .field("strict_mode", &self.strict_mode)
-            .finish_non_exhaustive()
-    }
 }
 
 impl TailwindCssAssetCompiler {
     /// `new TailwindCssAssetCompiler($tailwindBuilder, $strictMode)`;
     /// PHP's default strict mode is `true`.
     #[must_use]
-    pub fn new(tailwind_builder: Arc<dyn TailwindBuilderInterface>, strict_mode: bool) -> Self {
+    pub const fn new(tailwind_builder: Arc<TailwindBuilder>, strict_mode: bool) -> Self {
         Self {
             tailwind_builder,
             strict_mode,

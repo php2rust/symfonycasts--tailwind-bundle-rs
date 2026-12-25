@@ -1,8 +1,9 @@
 //! The objects of the bundle's run-time services and their constructors.
 //!
-//! The builder and the `AssetMapper` compiler are Rust values shared by the
-//! container ([`ServiceObject`]); [`register_classes`] declares their
-//! constructors to a booted container.
+//! The builder, the version finder and the `AssetMapper` compiler are Rust
+//! values shared by the container ([`ServiceObject`]); the commands are
+//! console commands ([`SharedCommand`]). [`register_classes`] declares
+//! their constructors to a booted container.
 //!
 //! Upstream: none
 
@@ -16,6 +17,8 @@ use std::sync::Arc;
 
 use php_value::value::new_object;
 use php_value::{Key, PhpArray, PhpObject, Value};
+use symfony_console::application::SharedCommand;
+use symfony_console::command::command::Command;
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
@@ -23,9 +26,19 @@ use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use crate::asset_mapper::tailwind_css_asset_compiler::{
     CLASS as TAILWIND_CSS_ASSET_COMPILER, TailwindCssAssetCompiler,
 };
+use crate::command::tailwind_build_command::{
+    CLASS as TAILWIND_BUILD_COMMAND, TailwindBuildCommand,
+};
+use crate::command::tailwind_init_command::{CLASS as TAILWIND_INIT_COMMAND, TailwindInitCommand};
+use crate::command::tailwind_update_command::{
+    CLASS as TAILWIND_UPDATE_COMMAND, TailwindUpdateCommand,
+};
 use crate::exception::Error;
 use crate::php;
-use crate::tailwind_builder::{CLASS as TAILWIND_BUILDER, TailwindBuilder, TailwindBuilderArgs};
+use crate::tailwind_builder::{
+    CLASS as TAILWIND_BUILDER, TailwindBuilder, TailwindBuilderArgs, console_error,
+};
+use crate::tailwind_version_finder::{CLASS as TAILWIND_VERSION_FINDER, TailwindVersionFinder};
 
 /// A service whose object is a Rust value shared by the container.
 #[derive(Debug, Clone)]
@@ -72,9 +85,11 @@ impl<T: Debug + Send + Sync + 'static> PhpObject for ServiceObject<T> {
     }
 }
 
-/// The `tailwind.builder` service.
+/// The `.tailwind.builder` service.
 pub type TailwindBuilderObject = ServiceObject<TailwindBuilder>;
-/// The `tailwind.css_asset_compiler` service.
+/// The `.tailwind.version_finder` service.
+pub type TailwindVersionFinderObject = ServiceObject<TailwindVersionFinder>;
+/// The `.tailwind.css_asset_compiler` service.
 pub type TailwindCssAssetCompilerObject = ServiceObject<TailwindCssAssetCompiler>;
 
 /// The bundle's exception, thrown out of a constructor.
@@ -98,6 +113,7 @@ fn type_error(class: &str, position: i64, name: &str, types: &str, value: &Value
 
 /// A `string` or `?string` argument.
 fn string_argument(
+    class: &str,
     arguments: &PhpArray,
     position: i64,
     name: &str,
@@ -109,7 +125,7 @@ fn string_argument(
             Ok(Some(php::string_of(&value)))
         }
         other => Err(type_error(
-            TAILWIND_BUILDER,
+            class,
             position,
             name,
             if nullable { "?string" } else { "string" },
@@ -118,36 +134,82 @@ fn string_argument(
     }
 }
 
+/// An `array` argument, of strings.
+fn strings_argument(
+    class: &str,
+    arguments: &PhpArray,
+    position: i64,
+    name: &str,
+) -> DiResult<Vec<String>> {
+    match arguments
+        .get(&Key::Int(position - 1))
+        .cloned()
+        .unwrap_or_default()
+    {
+        Value::Array(strings) => Ok(strings.values().map(php::string_of).collect()),
+        other => Err(type_error(class, position, name, "array", &other)),
+    }
+}
+
+/// An argument that is a [`ServiceObject`] of the class `type`.
+fn service_argument<T: Debug + Send + Sync + 'static>(
+    class: &str,
+    arguments: &PhpArray,
+    position: i64,
+    name: &str,
+    r#type: &str,
+) -> DiResult<Arc<T>> {
+    let value = arguments
+        .get(&Key::Int(position - 1))
+        .cloned()
+        .unwrap_or_default();
+    ServiceObject::of(&value).ok_or_else(|| type_error(class, position, name, r#type, &value))
+}
+
+/// A command, or what its constructor throws, as the container holds it.
+fn command(command: symfony_console::Result<Command>) -> DiResult<Value> {
+    command
+        .map(|command| SharedCommand::new(command).to_value())
+        .map_err(|e| di_error(&console_error(&e)))
+}
+
 /// `new TailwindBuilder($projectRootDir, $inputPaths, $tailwindVarDir,
 /// $binaryPath, $binaryVersion, $configPath, $postCssConfigPath,
-/// $binaryPlatform)`.
+/// $binaryPlatform, $processTimeout)`.
 fn new_tailwind_builder(arguments: &PhpArray) -> DiResult<Value> {
-    let input_paths = match arguments.get(&Key::Int(1)).cloned().unwrap_or_default() {
-        Value::Array(paths) => paths.values().map(php::string_of).collect(),
-        other => {
-            return Err(type_error(
-                TAILWIND_BUILDER,
-                2,
-                "inputPaths",
-                "array",
-                &other,
-            ));
-        }
-    };
+    let input_paths = strings_argument(TAILWIND_BUILDER, arguments, 2, "inputPaths")?;
     let mut args = TailwindBuilderArgs::new(
-        string_argument(arguments, 1, "projectRootDir", false)?.unwrap_or_default(),
+        string_argument(TAILWIND_BUILDER, arguments, 1, "projectRootDir", false)?
+            .unwrap_or_default(),
         input_paths,
-        string_argument(arguments, 3, "tailwindVarDir", false)?.unwrap_or_default(),
+        string_argument(TAILWIND_BUILDER, arguments, 3, "tailwindVarDir", false)?
+            .unwrap_or_default(),
     );
-    args.binary_path = string_argument(arguments, 4, "binaryPath", true)?;
-    args.binary_version = string_argument(arguments, 5, "binaryVersion", true)?;
+    args.binary_path = string_argument(TAILWIND_BUILDER, arguments, 4, "binaryPath", true)?;
+    args.binary_version = string_argument(TAILWIND_BUILDER, arguments, 5, "binaryVersion", true)?;
     if arguments.get(&Key::Int(5)).is_some() {
-        args.config_path = string_argument(arguments, 6, "configPath", false)?.unwrap_or_default();
+        args.config_path = string_argument(TAILWIND_BUILDER, arguments, 6, "configPath", false)?
+            .unwrap_or_default();
     }
-    args.post_css_config_path = string_argument(arguments, 7, "postCssConfigPath", true)?;
+    args.post_css_config_path =
+        string_argument(TAILWIND_BUILDER, arguments, 7, "postCssConfigPath", true)?;
     if arguments.get(&Key::Int(7)).is_some() {
         args.binary_platform =
-            string_argument(arguments, 8, "binaryPlatform", false)?.unwrap_or_default();
+            string_argument(TAILWIND_BUILDER, arguments, 8, "binaryPlatform", false)?
+                .unwrap_or_default();
+    }
+    match arguments.get(&Key::Int(8)) {
+        Some(Value::Int(process_timeout)) => args.process_timeout = *process_timeout,
+        Some(other) => {
+            return Err(type_error(
+                TAILWIND_BUILDER,
+                9,
+                "processTimeout",
+                "int",
+                other,
+            ));
+        }
+        None => {}
     }
     let builder = TailwindBuilder::new(args).map_err(|e| di_error(&e))?;
     Ok(TailwindBuilderObject::value(TAILWIND_BUILDER, builder))
@@ -155,20 +217,70 @@ fn new_tailwind_builder(arguments: &PhpArray) -> DiResult<Value> {
 
 /// `new TailwindCssAssetCompiler($tailwindBuilder, $strictMode)`.
 fn new_tailwind_css_asset_compiler(arguments: &PhpArray) -> DiResult<Value> {
-    let builder_value = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
-    let builder = TailwindBuilderObject::of(&builder_value).ok_or_else(|| {
-        type_error(
-            TAILWIND_CSS_ASSET_COMPILER,
-            1,
-            "tailwindBuilder",
-            TAILWIND_BUILDER,
-            &builder_value,
-        )
-    })?;
+    let builder = service_argument(
+        TAILWIND_CSS_ASSET_COMPILER,
+        arguments,
+        1,
+        "tailwindBuilder",
+        TAILWIND_BUILDER,
+    )?;
     let strict_mode = arguments.get(&Key::Int(1)).is_none_or(Value::is_truthy);
     Ok(TailwindCssAssetCompilerObject::value(
         TAILWIND_CSS_ASSET_COMPILER,
         TailwindCssAssetCompiler::new(builder, strict_mode),
+    ))
+}
+
+/// `new TailwindVersionFinder()`.
+fn new_tailwind_version_finder(_arguments: &PhpArray) -> DiResult<Value> {
+    let finder = TailwindVersionFinder::new().map_err(|e| di_error(&e))?;
+    Ok(TailwindVersionFinderObject::value(
+        TAILWIND_VERSION_FINDER,
+        finder,
+    ))
+}
+
+/// `new TailwindBuildCommand($tailwindBuilder)`.
+fn new_tailwind_build_command(arguments: &PhpArray) -> DiResult<Value> {
+    command(TailwindBuildCommand::command(service_argument(
+        TAILWIND_BUILD_COMMAND,
+        arguments,
+        1,
+        "tailwindBuilder",
+        TAILWIND_BUILDER,
+    )?))
+}
+
+/// `$versionFinder`, the first argument of two commands.
+fn version_finder(class: &str, arguments: &PhpArray) -> DiResult<Arc<TailwindVersionFinder>> {
+    service_argument(
+        class,
+        arguments,
+        1,
+        "versionFinder",
+        TAILWIND_VERSION_FINDER,
+    )
+}
+
+/// `new TailwindInitCommand($versionFinder, $inputCss, $rootDir)`.
+fn new_tailwind_init_command(arguments: &PhpArray) -> DiResult<Value> {
+    let class = TAILWIND_INIT_COMMAND;
+    command(TailwindInitCommand::command(
+        version_finder(class, arguments)?,
+        strings_argument(class, arguments, 2, "inputCss")?,
+        string_argument(class, arguments, 3, "rootDir", false)?.unwrap_or_default(),
+    ))
+}
+
+/// `new TailwindUpdateCommand($versionFinder, $rootDir, $binaryPath,
+/// $binaryVersion)`.
+fn new_tailwind_update_command(arguments: &PhpArray) -> DiResult<Value> {
+    let class = TAILWIND_UPDATE_COMMAND;
+    command(TailwindUpdateCommand::command(
+        version_finder(class, arguments)?,
+        string_argument(class, arguments, 2, "rootDir", false)?.unwrap_or_default(),
+        string_argument(class, arguments, 3, "binaryPath", true)?,
+        string_argument(class, arguments, 4, "binaryVersion", true)?,
     ))
 }
 
@@ -177,8 +289,12 @@ type Constructor = fn(&PhpArray) -> DiResult<Value>;
 
 /// Declares to `registry` the constructors of the bundle's services.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let constructors: [(&str, Constructor); 2] = [
+    let constructors: [(&str, Constructor); 6] = [
         (TAILWIND_BUILDER, new_tailwind_builder),
+        (TAILWIND_VERSION_FINDER, new_tailwind_version_finder),
+        (TAILWIND_BUILD_COMMAND, new_tailwind_build_command),
+        (TAILWIND_INIT_COMMAND, new_tailwind_init_command),
+        (TAILWIND_UPDATE_COMMAND, new_tailwind_update_command),
         (TAILWIND_CSS_ASSET_COMPILER, new_tailwind_css_asset_compiler),
     ];
     for (class, constructor) in constructors {

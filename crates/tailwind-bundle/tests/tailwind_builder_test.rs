@@ -9,6 +9,7 @@ use std::fs;
 use std::path::Path;
 use std::sync::MutexGuard;
 
+use rstest::rstest;
 use tailwind_bundle::{BuildOptions, TailwindBuilder, TailwindBuilderArgs};
 
 use crate::support::{fixtures, serial};
@@ -33,14 +34,13 @@ impl Drop for VarDir {
     }
 }
 
-/// A builder on the fixtures, with `fixtures/var/tailwind` as its var
-/// directory.
-fn builder(
+/// The arguments of a builder on the fixtures, with
+/// `fixtures/var/tailwind` as its var directory.
+fn args(
     input_paths: &[&str],
-    binary_version: Option<&str>,
+    binary_version: &str,
     config_path: Option<&str>,
-    post_css_config_path: Option<&str>,
-) -> TailwindBuilder {
+) -> TailwindBuilderArgs {
     let dir = fixtures();
     let mut args = TailwindBuilderArgs::new(
         dir.clone(),
@@ -50,12 +50,11 @@ fn builder(
             .collect(),
         format!("{dir}/var/tailwind"),
     );
-    args.binary_version = binary_version.map(str::to_owned);
+    args.binary_version = Some(binary_version.to_owned());
     if let Some(config_path) = config_path {
         args.config_path = format!("{dir}/{config_path}");
     }
-    args.post_css_config_path = post_css_config_path.map(|path| format!("{dir}/{path}"));
-    TailwindBuilder::new(args).unwrap()
+    args
 }
 
 /// Runs the build to its end and returns the built file's contents.
@@ -75,25 +74,9 @@ fn build(builder: &TailwindBuilder, options: BuildOptions, built_file: &str) -> 
 }
 
 #[test]
-fn testIntegrationWithDefaultOptions() {
-    let _dir = VarDir::set_up();
-    let builder = builder(
-        &["assets/styles/app.css"],
-        None,
-        Some("tailwind.config.js"),
-        None,
-    );
-    let output_file_contents = build(&builder, BuildOptions::default(), "app.built.css");
-    assert!(
-        output_file_contents.contains("body {\n  background-color: red;\n}"),
-        "The output file should contain non-minified CSS."
-    );
-}
-
-#[test]
 fn testIntegrationWithV4() {
     let _dir = VarDir::set_up();
-    let builder = builder(&["assets/styles/v4.css"], Some("v4.0.7"), None, None);
+    let builder = TailwindBuilder::new(args(&["assets/styles/v4.css"], "v4.0.7", None)).unwrap();
     let output_file_contents = build(&builder, BuildOptions::default(), "v4.built.css");
     assert!(
         output_file_contents.contains("body {\n  background-color: black;\n}"),
@@ -104,12 +87,12 @@ fn testIntegrationWithV4() {
 #[test]
 fn testIntegrationWithMinify() {
     let _dir = VarDir::set_up();
-    let builder = builder(
+    let builder = TailwindBuilder::new(args(
         &["assets/styles/app.css"],
-        Some("v3.4.17"),
+        "v3.4.17",
         Some("tailwind.config.js"),
-        None,
-    );
+    ))
+    .unwrap();
     let options = BuildOptions {
         minify: true,
         ..BuildOptions::default()
@@ -124,12 +107,12 @@ fn testIntegrationWithMinify() {
 #[test]
 fn testBuildProvidedInputFile() {
     let _dir = VarDir::set_up();
-    let builder = builder(
+    let builder = TailwindBuilder::new(args(
         &["assets/styles/app.css", "assets/styles/second.css"],
-        Some("v3.4.17"),
+        "v3.4.17",
         Some("tailwind.config.js"),
-        None,
-    );
+    ))
+    .unwrap();
     let options = BuildOptions {
         minify: true,
         input_file: Some("assets/styles/second.css".to_owned()),
@@ -142,15 +125,33 @@ fn testBuildProvidedInputFile() {
     );
 }
 
+#[rstest]
+#[case::testCustomProcessTimeout(120, Some(120.0))]
+#[case::testProcessTimeoutIsDisabledWithZero(0, None)]
+fn build_timeout(#[case] process_timeout: i64, #[case] expected: Option<f64>) {
+    let _dir = VarDir::set_up();
+    let mut args = args(
+        &["assets/styles/app.css"],
+        "v3.4.17",
+        Some("tailwind.config.js"),
+    );
+    args.process_timeout = process_timeout;
+    let builder = TailwindBuilder::new(args).unwrap();
+    let process = builder.run_build(BuildOptions::default(), None).unwrap();
+    assert_eq!(expected, process.get_timeout());
+    process.wait().unwrap();
+}
+
 #[test]
 fn testIntegrationWithPostcss() {
     let _dir = VarDir::set_up();
-    let builder = builder(
+    let mut args = args(
         &["assets/styles/app.css"],
-        Some("v3.4.17"),
+        "v3.4.17",
         Some("tailwind.config.js"),
-        Some("postcss.config.js"),
     );
+    args.post_css_config_path = Some(format!("{}/postcss.config.js", fixtures()));
+    let builder = TailwindBuilder::new(args).unwrap();
     let output_file_contents = build(&builder, BuildOptions::default(), "app.built.css");
     assert!(
         output_file_contents.contains(".dummy {}"),
