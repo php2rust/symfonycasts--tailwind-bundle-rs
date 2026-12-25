@@ -1,39 +1,42 @@
 [package]
-name = "php2rust-symfonycasts-tailwind-bundle"
-version = "0.1.0"
+name = "php2rs-symfonycasts-tailwind-bundle"
+# This crate's own version, then the version of symfonycasts/tailwind-bundle it ports.
+version = "0.1.0+1.0.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfonycasts/tailwind-bundle: Tailwind CSS builds with the standalone Tailwind CLI, served through AssetMapper"
+description = "Unofficial Rust port of symfonycasts/tailwind-bundle: Tailwind CSS builds with the standalone Tailwind CLI, served through AssetMapper"
+repository = "https://github.com/php2rust/symfonycasts--tailwind-bundle-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "tailwind", "tailwindcss", "css"]
+include = ["/src", "/README.md", "/LICENSE*"]
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
 autotests = false
-
-[lib]
-name = "tailwind_bundle"
 
 [[test]]
 name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-hash = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["hash", "value"] }
 symfony-asset-mapper = { workspace = true }
 symfony-config = { workspace = true }
-symfony-console = { workspace = true }
+php2rs-rustfony-console = { workspace = true }
 symfony-dependency-injection = { workspace = true }
-symfony-finder = { workspace = true }
+php2rs-rustfony-finder = { workspace = true }
 symfony-http-client = { workspace = true }
 symfony-http-kernel = { workspace = true }
-symfony-process = { workspace = true }
+php2rs-rustfony-process = { workspace = true }
 symfony-yaml = { workspace = true }
 
 [dev-dependencies]
-php-value = { workspace = true }
-php-hash = { workspace = true }
 rstest = { workspace = true }
 symfony-asset-mapper = { workspace = true }
 symfony-http-client = { workspace = true }
-symfony-process = { workspace = true }
+php2rs-rustfony-process = { workspace = true }
 symfony-yaml = { workspace = true }
 tempfile = { workspace = true }
 

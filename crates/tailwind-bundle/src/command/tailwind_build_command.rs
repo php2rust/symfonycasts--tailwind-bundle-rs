@@ -10,16 +10,16 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_console::Result;
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input::Input;
-use symfony_console::input::input_argument::OPTIONAL;
-use symfony_console::input::input_option::{Shortcut, VALUE_NONE, VALUE_REQUIRED};
-use symfony_console::output::output::OutputInterface;
-use symfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_console::Result;
+use php2rs_rustfony_console::attribute::as_command::AsCommand;
+use php2rs_rustfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::OPTIONAL;
+use php2rs_rustfony_console::input::input_option::{Shortcut, VALUE_NONE, VALUE_REQUIRED};
+use php2rs_rustfony_console::output::output::OutputInterface;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
 
 use super::{console_error, wait_writing};
 use crate::php;

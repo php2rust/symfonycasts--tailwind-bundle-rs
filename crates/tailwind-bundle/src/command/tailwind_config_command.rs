@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfonycasts/tailwind-bundle src/Command/TailwindConfigCommand.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_yaml::Flags;
 
 use crate::exception::{Class, Error, Result};

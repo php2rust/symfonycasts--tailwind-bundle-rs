@@ -10,9 +10,9 @@ pub mod tailwind_update_command;
 use std::thread;
 use std::time::Duration;
 
-use symfony_console::ConsoleError;
-use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_process::Process;
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_process::Process;
 
 use crate::exception::Error;
 
@@ -33,7 +33,7 @@ pub(crate) fn wait_writing(
     process: &Process,
     io: &mut SymfonyStyle<'_>,
 ) -> Result<(), ConsoleError> {
-    let process_error = |e: symfony_process::Error| console_error(&Error::from(e));
+    let process_error = |e: php2rs_rustfony_process::Error| console_error(&Error::from(e));
     loop {
         let running = process.is_running();
         for buffer in [

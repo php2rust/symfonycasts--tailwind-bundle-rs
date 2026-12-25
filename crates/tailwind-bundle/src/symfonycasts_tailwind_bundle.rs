@@ -3,13 +3,14 @@
 //! `config/services.php` with its arguments.
 //!
 //! It is an [`AbstractBundle`]; its path is the package's directory, in the
-//! embedded vendor directory (see [`symfony_finder::embedded`]).
+//! embedded vendor directory (see [`php2rs_rustfony_finder::embedded`]).
 //!
 //! Upstream: symfonycasts/tailwind-bundle src/SymfonycastsTailwindBundle.php
 
 use std::result::Result;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_finder::embedded;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::Result as DiResult;
@@ -17,7 +18,6 @@ use symfony_dependency_injection::extension::ConfigurableExtensionInterface;
 use symfony_dependency_injection::kernel::AbstractBundleSubclass;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{IgnoreErrors, PhpFile, SharedContainer, lock};
-use symfony_finder::embedded;
 use symfony_http_kernel::bundle::AbstractBundle;
 
 use crate::config::services;

@@ -18,15 +18,15 @@ use std::io::{self, Read as _, Write as _};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::{fmt, fs};
 
-use php_hash::{Hasher, Output, hash_equals};
-use php_value::string::trim;
-use php_value::{PhpArray, Value};
-use symfony_console::helper::progress_bar::ProgressBar;
-use symfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_compatibility_tools::hash::{Hasher, Output, hash_equals};
+use php2rs_compatibility_tools::value::string::trim;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_console::helper::progress_bar::ProgressBar;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_process::Process;
 use symfony_http_client::HttpClient;
 use symfony_http_client::callback::Callback;
 use symfony_http_client::contracts::HttpClientInterface;
-use symfony_process::Process;
 
 use crate::exception::{Class, Error, Result, lock};
 use crate::php;
@@ -464,6 +464,6 @@ fn warning(message: &str) -> Error {
 }
 
 /// An exception of symfony/console (writing to the output).
-fn console_error(error: &symfony_console::ConsoleError) -> Error {
+fn console_error(error: &php2rs_rustfony_console::ConsoleError) -> Error {
     Error::runtime(error.to_string())
 }

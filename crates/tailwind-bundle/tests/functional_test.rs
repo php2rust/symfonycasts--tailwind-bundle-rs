@@ -31,7 +31,8 @@
 use std::fs;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_symfonycasts_tailwind_bundle::dependency_injection::service_objects::TailwindCssAssetCompilerObject;
 use symfony_asset_mapper::compiler::{
     AssetCompilerInterface, CssAssetUrlCompiler, JavaScriptImportPathCompiler, MissingImportMode,
     SourceMappingUrlsCompiler,
@@ -43,7 +44,6 @@ use symfony_asset_mapper::{
     AssetMapper, AssetMapperCompiler, AssetMapperInterface, AssetMapperRepository,
     CompiledAssetMapperConfigReader, RepositoryOptions,
 };
-use tailwind_bundle::dependency_injection::service_objects::TailwindCssAssetCompilerObject;
 
 use crate::support::{fixtures, serial};
 use crate::tailwind_test_kernel::TailwindTestKernel;

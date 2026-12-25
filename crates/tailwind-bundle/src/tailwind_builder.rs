@@ -17,9 +17,9 @@
 use std::sync::{Arc, Mutex};
 use std::{fmt, fs};
 
-use symfony_console::output::output::OutputInterface as _;
-use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_process::{Input, InputStream, Process};
+use php2rs_rustfony_console::output::output::OutputInterface as _;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_process::{Input, InputStream, Process};
 
 use crate::exception::{Class, Error, Result, lock};
 use crate::php;
@@ -402,6 +402,6 @@ fn write_command(io: &mut SymfonyStyle<'_>, process: &Process) -> Result<()> {
 }
 
 /// An exception of symfony/console (writing to the output).
-pub(crate) fn console_error(error: &symfony_console::ConsoleError) -> Error {
+pub(crate) fn console_error(error: &php2rs_rustfony_console::ConsoleError) -> Error {
     Error::runtime(error.to_string())
 }

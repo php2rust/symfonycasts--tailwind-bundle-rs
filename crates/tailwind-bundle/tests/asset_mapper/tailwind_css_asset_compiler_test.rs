@@ -10,10 +10,10 @@
 use std::sync::{Arc, MutexGuard};
 use std::{fs, iter};
 
+use php2rs_symfonycasts_tailwind_bundle::asset_mapper::tailwind_css_asset_compiler::TailwindCssAssetCompiler;
+use php2rs_symfonycasts_tailwind_bundle::{TailwindBuilder, TailwindBuilderArgs, php};
 use symfony_asset_mapper::compiler::AssetCompilerInterface;
 use symfony_asset_mapper::{AssetMapperInterface, Assets, MappedAsset, MappedAssetArgs};
-use tailwind_bundle::asset_mapper::tailwind_css_asset_compiler::TailwindCssAssetCompiler;
-use tailwind_bundle::{TailwindBuilder, TailwindBuilderArgs, php};
 
 use crate::support::{fixtures, serial, tests_dir};
 

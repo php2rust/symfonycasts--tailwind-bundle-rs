@@ -9,8 +9,8 @@ use std::fs;
 use std::path::Path;
 use std::sync::MutexGuard;
 
+use php2rs_symfonycasts_tailwind_bundle::{BuildOptions, TailwindBuilder, TailwindBuilderArgs};
 use rstest::rstest;
-use tailwind_bundle::{BuildOptions, TailwindBuilder, TailwindBuilderArgs};
 
 use crate::support::{fixtures, serial};
 

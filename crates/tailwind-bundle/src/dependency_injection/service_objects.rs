@@ -15,10 +15,10 @@
 use std::fmt::Debug;
 use std::sync::Arc;
 
-use php_value::value::new_object;
-use php_value::{Key, PhpArray, PhpObject, Value};
-use symfony_console::application::SharedCommand;
-use symfony_console::command::command::Command;
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_rustfony_console::application::SharedCommand;
+use php2rs_rustfony_console::command::command::Command;
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
@@ -167,7 +167,7 @@ fn service_argument<T: Debug + Send + Sync + 'static>(
 }
 
 /// A command, or what its constructor throws, as the container holds it.
-fn command(command: symfony_console::Result<Command>) -> DiResult<Value> {
+fn command(command: php2rs_rustfony_console::Result<Command>) -> DiResult<Value> {
     command
         .map(|command| SharedCommand::new(command).to_value())
         .map_err(|e| di_error(&console_error(&e)))

@@ -2,18 +2,18 @@
 //! commands and the `AssetMapper` compiler.
 //!
 //! The file is embedded at [`SERVICES_PHP`] (see
-//! [`symfony_finder::embedded`]); [`php_files`] gives its port to the
+//! [`php2rs_rustfony_finder::embedded`]); [`php_files`] gives its port to the
 //! `PhpFileLoader` that loads it.
 //!
 //! Upstream: symfonycasts/tailwind-bundle config/services.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_finder::embedded;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, param, service,
 };
 use symfony_dependency_injection::loader::{ConfigCallable, PhpFile};
-use symfony_finder::embedded;
 
 use crate::asset_mapper::tailwind_css_asset_compiler::CLASS as TAILWIND_CSS_ASSET_COMPILER;
 use crate::command::tailwind_build_command::CLASS as TAILWIND_BUILD_COMMAND;
