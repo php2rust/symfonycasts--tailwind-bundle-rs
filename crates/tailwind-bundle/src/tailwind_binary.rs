@@ -14,10 +14,12 @@
     reason = "the HTTP client is shared (Arc), as a service is"
 )]
 
-use std::io::Write as _;
+use std::io::{self, Read as _, Write as _};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::{fmt, fs};
 
+use php_hash::{Hasher, Output, hash_equals};
+use php_value::string::trim;
 use php_value::{PhpArray, Value};
 use symfony_console::helper::progress_bar::ProgressBar;
 use symfony_console::style::symfony_style::SymfonyStyle;
@@ -32,20 +34,17 @@ use crate::php;
 /// `TailwindBinary::class`.
 pub const CLASS: &str = "Symfonycasts\\TailwindBundle\\TailwindBinary";
 
-/// `TailwindBinary::DEFAULT_VERSION`.
-const DEFAULT_VERSION: &str = "v3.4.17";
-
 /// A shared HTTP client.
 pub type SharedHttpClient = Arc<dyn HttpClientInterface>;
 
 /// The properties that change after construction.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct State {
     binary_path: Option<String>,
     binary_version: Option<String>,
 }
 
-/// `class TailwindBinary`.
+/// `final class TailwindBinary` (`@internal`).
 pub struct TailwindBinary {
     binary_download_dir: String,
     cwd: String,
@@ -68,8 +67,8 @@ impl fmt::Debug for TailwindBinary {
 impl TailwindBinary {
     /// `new TailwindBinary($binaryDownloadDir, $cwd, $binaryPath,
     /// $binaryVersion, $output, $httpClient, $binaryPlatform)`; PHP's
-    /// default platform is `'auto'`. Without a binary path or a version, it
-    /// triggers a deprecation and uses `v3.4.17`.
+    /// default platform is `'auto'`. A version is not used when there is a
+    /// binary path.
     ///
     /// # Errors
     ///
@@ -86,25 +85,10 @@ impl TailwindBinary {
             Some(client) => client,
             None => Arc::new(HttpClient::create(PhpArray::new(), 6, 50)?),
         };
-        let mut binary_path = binary_path.map(str::to_owned);
+        let binary_path = binary_path.map(str::to_owned);
         let mut binary_version = binary_version.map(str::to_owned);
-        if !php::truthy(binary_version.as_deref()) && !php::truthy(binary_path.as_deref()) {
-            symfony_deprecation_contracts::trigger_deprecation(
-                b"symfonycasts/tailwind-bundle",
-                b"0.8",
-                format!(
-                    "Not specifying a \"binary\" or \"binary_version\" is deprecated. {DEFAULT_VERSION} is being used."
-                )
-                .as_bytes(),
-            );
-            binary_version = Some(DEFAULT_VERSION.to_owned());
-        }
-
         if php::truthy(binary_version.as_deref()) && php::truthy(binary_path.as_deref()) {
             binary_version = None;
-        }
-        if binary_path.as_deref() == Some("") {
-            binary_path = None;
         }
 
         Ok(Self {
@@ -152,12 +136,11 @@ impl TailwindBinary {
     ///
     /// # Errors
     ///
-    /// A `RuntimeException` when the binary fails or prints no version.
+    /// A `RuntimeException` when the binary fails or prints no version, and
+    /// a `LogicException` without a binary path or a version.
     pub fn get_version(&self) -> Result<String> {
         let version = self.state()?.binary_version.clone();
-        if let Some(version) = version
-            && !version.is_empty()
-        {
+        if let Some(version) = version.filter(|version| php::truthy(Some(version))) {
             return Ok(version);
         }
 
@@ -200,9 +183,19 @@ impl TailwindBinary {
 
     /// `getBinaryPath()`.
     fn get_binary_path(&self, output: Option<&mut SymfonyStyle<'_>>) -> Result<String> {
-        let path = self.state()?.binary_path.clone();
-        if let Some(path) = path {
+        let State {
+            binary_path,
+            binary_version,
+        } = self.state()?.clone();
+        if let Some(path) = binary_path.filter(|path| php::truthy(Some(path))) {
             return Ok(path);
+        }
+
+        if !php::truthy(binary_version.as_deref()) {
+            return Err(Error::new(
+                Class::Logic,
+                "You must specify a \"binary\" or \"binary_version\" in your symfonycasts_tailwind config (or run \"tailwind:init\").",
+            ));
         }
 
         let path = format!(
@@ -212,7 +205,7 @@ impl TailwindBinary {
             Self::get_binary_name(&self.get_raw_version()?, &self.binary_platform)?
         );
         self.state()?.binary_path = Some(path.clone());
-        if !php::is_file(&path) {
+        if !php::is_file(&path) || file_is_empty(&path) {
             self.download_executable(output)?;
         }
 
@@ -226,6 +219,10 @@ impl TailwindBinary {
         let url = format!(
             "https://github.com/tailwindlabs/tailwindcss/releases/download/{version}/{binary_name}"
         );
+
+        // fetch the expected SHA256 hash upfront so a corrupt download can be
+        // detected and removed (see https://github.com/SymfonyCasts/tailwind-bundle/issues/115)
+        let expected_hash = self.fetch_expected_hash(&version, &binary_name);
 
         if let Some(io) = output.as_deref_mut() {
             io.note(&[&format!("Downloading TailwindCSS binary from {url}")])
@@ -297,7 +294,49 @@ impl TailwindBinary {
         // make file executable
         php::chmod_executable(&target_path);
 
+        if file_is_empty(&target_path) {
+            unlink(&target_path)?;
+
+            return Err(Error::runtime(format!(
+                "The downloaded TailwindCSS binary at \"{target_path}\" is empty (0 bytes). On Windows this is usually antivirus software blocking or quarantining the download; add an exclusion for the binary and try again. The empty file has been removed."
+            )));
+        }
+
+        if let Some(expected_hash) = expected_hash {
+            let actual_hash = sha256_file(&target_path)?;
+            if !hash_equals(&expected_hash, actual_hash.as_bytes()) {
+                unlink(&target_path)?;
+
+                return Err(Error::runtime(format!(
+                    "Downloaded binary failed integrity check (expected hash: {}, actual hash: {actual_hash}). The corrupt file has been removed. Please try again.",
+                    String::from_utf8_lossy(&expected_hash)
+                )));
+            }
+        }
+
         Ok(())
+    }
+
+    /// `fetchExpectedHash($binaryName)`: the SHA256 hash of the binary in
+    /// the release's `sha256sums.txt`, from the same (not rate-limited)
+    /// download host as the binary.
+    ///
+    /// `None` when the file or the binary's entry is not there (older
+    /// releases): the integrity check is then skipped.
+    fn fetch_expected_hash(&self, version: &str, binary_name: &str) -> Option<Vec<u8>> {
+        let url = format!(
+            "https://github.com/tailwindlabs/tailwindcss/releases/download/{version}/sha256sums.txt"
+        );
+        let response = self
+            .http_client
+            .request("GET", url.as_bytes(), PhpArray::new())
+            .ok()?;
+        if response.get_status_code().ok()? != 200 {
+            return None;
+        }
+        let content = response.get_content(true).ok()?;
+
+        find_hash(content.as_bytes(), binary_name)
     }
 
     /// `getBinaryName($version, $platform)`: `tailwindcss-<system>`, with
@@ -364,6 +403,59 @@ impl TailwindBinary {
 
         Ok(format!("{system}-{arch}"))
     }
+}
+
+/// The hash of `binary_name` in the lines of a `sha256sums.txt`, in lower
+/// case.
+fn find_hash(content: &[u8], binary_name: &str) -> Option<Vec<u8>> {
+    content.split(|&b| b == b'\n').find_map(|line| {
+        // each line is "<sha256>  <filename>" (filename may be prefixed with "*" or "./")
+        let line = trim(line);
+        let (hash, file) = line.split_at(line.iter().position(|&b| is_space(b))?);
+        let file = &file[file.iter().take_while(|&&b| is_space(b)).count()..];
+        let prefix = file
+            .iter()
+            .take_while(|b| matches!(b, b'*' | b'.' | b'/'))
+            .count();
+        (&file[prefix..] == binary_name.as_bytes()).then(|| hash.to_ascii_lowercase())
+    })
+}
+
+/// `\s` of a regular expression.
+const fn is_space(byte: u8) -> bool {
+    matches!(byte, b' ' | b'\t'..=b'\r')
+}
+
+/// `0 === filesize($path)`.
+fn file_is_empty(path: &str) -> bool {
+    fs::metadata(path).is_ok_and(|metadata| metadata.len() == 0)
+}
+
+/// `hash_file('sha256', $path)`.
+fn sha256_file(path: &str) -> Result<String> {
+    let failed = |e: &io::Error| {
+        warning(&format!(
+            "hash_file({path}): Failed to open stream: {}",
+            php::io_message(e)
+        ))
+    };
+    let mut file = fs::File::open(path).map_err(|e| failed(&e))?;
+    let mut hasher = Hasher::new(b"sha256")
+        .map_err(|e| Error::runtime(String::from_utf8_lossy(e.message.as_bytes())))?;
+    let mut buffer = vec![0; 64 * 1024];
+    loop {
+        let read = file.read(&mut buffer).map_err(|e| failed(&e))?;
+        if read == 0 {
+            break;
+        }
+        hasher.update(&buffer[..read]);
+    }
+    Ok(hasher.finalize(Output::Hex).to_string_lossy().into_owned())
+}
+
+/// `unlink($path)`.
+fn unlink(path: &str) -> Result<()> {
+    fs::remove_file(path).map_err(|e| warning(&format!("unlink({path}): {}", php::io_message(&e))))
 }
 
 /// A PHP warning of a file function.

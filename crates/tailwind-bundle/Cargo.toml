@@ -15,23 +15,27 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+php-hash = { workspace = true }
 php-value = { workspace = true }
 symfony-asset-mapper = { workspace = true }
 symfony-config = { workspace = true }
 symfony-console = { workspace = true }
 symfony-dependency-injection = { workspace = true }
-symfony-deprecation-contracts = { workspace = true }
 symfony-finder = { workspace = true }
 symfony-http-client = { workspace = true }
 symfony-http-kernel = { workspace = true }
 symfony-process = { workspace = true }
+symfony-yaml = { workspace = true }
 
 [dev-dependencies]
 php-value = { workspace = true }
+php-hash = { workspace = true }
 rstest = { workspace = true }
 symfony-asset-mapper = { workspace = true }
 symfony-http-client = { workspace = true }
 symfony-process = { workspace = true }
+symfony-yaml = { workspace = true }
+tempfile = { workspace = true }
 
 [lints]
 workspace = true

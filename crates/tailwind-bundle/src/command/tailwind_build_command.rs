@@ -28,7 +28,7 @@ use crate::tailwind_builder::{BuildOptions, TailwindBuilder};
 /// `TailwindBuildCommand::class`.
 pub const CLASS: &str = "Symfonycasts\\TailwindBundle\\Command\\TailwindBuildCommand";
 
-/// `class TailwindBuildCommand extends Command`.
+/// `final class TailwindBuildCommand extends Command` (`@internal`).
 #[derive(Debug)]
 pub struct TailwindBuildCommand {
     tailwind_builder: Arc<TailwindBuilder>,

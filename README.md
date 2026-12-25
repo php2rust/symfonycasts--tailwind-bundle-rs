@@ -19,17 +19,17 @@ they are not intended to be installed in an existing PHP application as
 package substitutes. Supported behavior is limited to each project's
 documented scope.
 
-An unoffAn unofficial Rust port of
+An unofficial Rust port of
 [symfonycasts/tailwind-bundle](https://github.com/SymfonyCasts/tailwind-bundle),
 the Symfony bundle that builds Tailwind CSS with the standalone Tailwind CLI
 and serves the result through AssetMapper. symfony--ux-rs's ux-toolkit
-crate uses it: its kit preview adds the kits' stylesheets to the
-`tailwind.builder` inputs. It works on php2rust's Symfony
+crate uses it (upstream's ux-toolkit supports version 0.12, so it uses the
+branch `0.12` of this repository). It works on php2rust's Symfony
 (php2rust/symfony--symfony-rs). The upstream revision is recorded in
 `parity/packages.tsv`; the current scope is in the
 [crate README](crates/tailwind-bundle/README.md).
 
-s
+## Checks
 
 There is no hosted CI. Run every gate locally, from any directory:
 

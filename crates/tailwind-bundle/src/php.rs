@@ -8,13 +8,15 @@
 //! Upstream: none
 
 use std::env::consts;
-use std::io;
 use std::path::Path;
+use std::{fs, io};
 
 use php_value::Value;
 use php_value::path::basename_str;
 use symfony_console::php::version_compare as console_version_compare;
 use symfony_finder::fs as finder_fs;
+
+use crate::exception::{Class, Error, Result};
 
 /// A `?string` in a boolean context: `null`, `''` and `'0'` are false.
 #[must_use]
@@ -106,8 +108,29 @@ pub fn io_message(error: &io::Error) -> String {
     }
 }
 
+/// `file_put_contents($path, $contents)`.
+///
+/// # Errors
+///
+/// PHP's warning, when the file cannot be written.
+pub fn file_put_contents(path: &str, contents: &[u8]) -> Result<()> {
+    fs::write(path, contents).map_err(|e| {
+        Error::new(
+            Class::Warning,
+            format!(
+                "file_put_contents({path}): Failed to open stream: {}",
+                io_message(&e)
+            ),
+        )
+    })
+}
+
 /// `chmod($path, 0777)`, ignoring a failure as PHP does (with a warning);
 /// nothing on Windows, where PHP only changes the read-only flag.
+#[cfg_attr(
+    not(unix),
+    expect(clippy::missing_const_for_fn, reason = "it changes the file on Unix")
+)]
 pub fn chmod_executable(path: &str) {
     #[cfg(unix)]
     {
