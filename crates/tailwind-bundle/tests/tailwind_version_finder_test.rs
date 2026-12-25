@@ -1,7 +1,8 @@
 //! Port of tests/TailwindVersionFinderTest.php.
 //!
 //! `testGetLatestVersion` reads the real releases from the GitHub API, as
-//! upstream's does. The environment that the tests change is the current
+//! upstream's does; it is skipped when the API refuses the request because
+//! of its rate limit (60 anonymous requests per hour). The environment that the tests change is the current
 //! thread's (see [`symfony_console::env`]), and each test has its thread,
 //! so nothing is restored.
 //!
@@ -37,10 +38,16 @@ const TOKEN_ENV_VARS: [&str; 5] = [
 #[case::full_version("v4.2.0", 4)]
 #[case::partial_version("3.3", 3)]
 fn testGetLatestVersion(#[case] version: &str, #[case] expected_major: i64) {
-    let latest_version = TailwindVersionFinder::new()
+    let latest_version = match TailwindVersionFinder::new()
         .unwrap()
         .latest_version_for(version)
-        .unwrap();
+    {
+        Err(e) if e.class == Class::HttpClient && e.message.contains("rate limit exceeded") => {
+            eprintln!("skipped: {e}");
+            return;
+        }
+        latest_version => latest_version.unwrap(),
+    };
 
     assert!(
         latest_version.starts_with(&format!("v{expected_major}.")),
