@@ -14,13 +14,13 @@
 use std::fs;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
-use symfony_console::input::input::Input;
-use symfony_console::output::output::OutputInterface;
-use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_console::{ConsoleError, Result};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_console::attribute::as_command::AsCommand;
+use php2rs_rustfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::output::OutputInterface;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_console::{ConsoleError, Result};
 
 use super::tailwind_config_command::{TailwindConfigCommand, set_option, string_option};
 use super::{console_error, wait_writing};

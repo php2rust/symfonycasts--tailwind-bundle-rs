@@ -104,8 +104,8 @@ impl From<symfony_http_client::Exception> for Error {
     }
 }
 
-impl From<symfony_process::Error> for Error {
-    fn from(error: symfony_process::Error) -> Self {
+impl From<php2rs_rustfony_process::Error> for Error {
+    fn from(error: php2rs_rustfony_process::Error) -> Self {
         Self::new(Class::Process, error.message())
     }
 }

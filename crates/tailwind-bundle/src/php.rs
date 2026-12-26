@@ -11,10 +11,10 @@ use std::env::consts;
 use std::path::Path;
 use std::{fs, io};
 
-use php_value::Value;
-use php_value::path::basename_str;
-use symfony_console::php::version_compare as console_version_compare;
-use symfony_finder::fs as finder_fs;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::path::basename_str;
+use php2rs_rustfony_console::php::version_compare as console_version_compare;
+use php2rs_rustfony_finder::fs as finder_fs;
 
 use crate::exception::{Class, Error, Result};
 

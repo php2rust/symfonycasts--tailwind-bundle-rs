@@ -2,7 +2,7 @@
 //! latest Tailwind CSS version by major version.
 //!
 //! `$_SERVER`, `$_ENV` and `getenv()` are read through
-//! [`symfony_console::env`].
+//! [`php2rs_rustfony_console::env`].
 //!
 //! Upstream: symfonycasts/tailwind-bundle src/TailwindVersionFinder.php
 
@@ -14,8 +14,8 @@
 use std::sync::Arc;
 use std::{fmt, fs};
 
-use php_value::{Key, PhpArray, Value, json, php_array};
-use symfony_console::env;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json, php_array};
+use php2rs_rustfony_console::env;
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::{HttpClient, ScopingHttpClient};
 

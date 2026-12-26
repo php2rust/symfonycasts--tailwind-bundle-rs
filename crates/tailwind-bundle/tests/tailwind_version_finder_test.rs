@@ -3,7 +3,7 @@
 //! `testGetLatestVersion` reads the real releases from the GitHub API, as
 //! upstream's does; it is skipped when the API refuses the request because
 //! of its rate limit (60 anonymous requests per hour). The environment that the tests change is the current
-//! thread's (see [`symfony_console::env`]), and each test has its thread,
+//! thread's (see [`php2rs_rustfony_console::env`]), and each test has its thread,
 //! so nothing is restored.
 //!
 //! Upstream: symfonycasts/tailwind-bundle tests/TailwindVersionFinderTest.php
@@ -16,11 +16,11 @@
 use std::fs;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_console::env;
+use php2rs_symfonycasts_tailwind_bundle::{Class, TailwindVersionFinder};
 use rstest::{fixture, rstest};
-use symfony_console::env;
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
-use tailwind_bundle::{Class, TailwindVersionFinder};
 
 use crate::tailwind_test_kernel::releases_json;
 

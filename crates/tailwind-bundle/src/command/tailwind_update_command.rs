@@ -11,13 +11,13 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_console::Result;
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::command::command::{Command, CommandHandler, SUCCESS};
-use symfony_console::input::input::Input;
-use symfony_console::output::output::OutputInterface;
-use symfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_console::Result;
+use php2rs_rustfony_console::attribute::as_command::AsCommand;
+use php2rs_rustfony_console::command::command::{Command, CommandHandler, SUCCESS};
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::output::OutputInterface;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
 
 use super::console_error;
 use super::tailwind_config_command::{TailwindConfigCommand, set_option};

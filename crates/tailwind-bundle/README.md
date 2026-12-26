@@ -1,6 +1,6 @@
-# php2rust-symfonycasts-tailwind-bundle
+# php2rs-symfonycasts-tailwind-bundle
 
-Private workspace crate (library name `tailwind_bundle`): a port of
+A port of
 [symfonycasts/tailwind-bundle](https://github.com/SymfonyCasts/tailwind-bundle)
 1.0.0 (`9b0afba9`), the Symfony bundle that builds Tailwind CSS with the
 standalone Tailwind CLI and gives the built file to AssetMapper. It runs on
@@ -22,21 +22,6 @@ claimed. The per-test status is in
 | `SymfonycastsTailwindBundle` (the `symfonycasts_tailwind` tree, `strict_mode` from `kernel.environment`), `config/services.php`; run-time constructors of its services and commands (`dependency_injection::service_objects::register_classes`) | `src/SymfonycastsTailwindBundle.php`, `config/services.php` | The command tests and FunctionalTest load the services through the bundle's extension |
 | `FunctionalTest`'s kernel: the input CSS file served by AssetMapper with the built file in it (its `url()` compiled), the error when the file is not built outside the `test` environment, none in it | `tests/fixtures/TailwindTestKernel.php` | FunctionalTest (4; the AssetMapper services wired by hand: symfony-rs builds no run-time AssetMapper services, see `tests/functional_test.rs`) |
 
-Differences from PHP:
+## Differences from PHP
 
-- `setOutput($output)` is an argument: `run_build()`, `run_init()` and
-  `TailwindBinary::create_process()` take the `SymfonyStyle` to write to,
-  as a style borrows its command's output.
-- The commands write the process output as they read it, polling the
-  process: `Process::wait()`'s callback must be `Send`, which a style is
-  not. The download progress bar is advanced after each chunk with the
-  last `on_progress` values.
-- `PHP_OS`, `php_uname('m')` and a musl PHP build are this program's
-  target system, architecture and C library.
-- A PHP warning of a file function (`mkdir()`, `fopen()`, `fwrite()`,
-  `file_get_contents()`) is an error here (class `Warning`), where PHP
-  goes on.
-- symfony/yaml, which upstream only suggests, is always there: the
-  exception for a missing one ("You are using a non-standard Symfony
-  setup. You will need to manage the bundle configuration manually.") is
-  not thrown.
+They are listed in [docs/differences.md](https://github.com/php2rust/symfonycasts--tailwind-bundle-rs/blob/main/docs/differences.md).

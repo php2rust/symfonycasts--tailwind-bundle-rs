@@ -27,7 +27,10 @@ crate uses it (upstream's ux-toolkit supports version 0.12, so it uses the
 branch `0.12` of this repository). It works on php2rust's Symfony
 (php2rust/symfony--symfony-rs). The upstream revision is recorded in
 `parity/packages.tsv`; the current scope is in the
-[crate README](crates/tailwind-bundle/README.md).
+[crate README](crates/tailwind-bundle/README.md), and the known differences
+from PHP are in [docs/differences.md](docs/differences.md). The crate is
+`php2rs-symfonycasts-tailwind-bundle`; `old-names/` has its old name, for
+repositories that still use it.
 
 ## Checks
 

@@ -1,0 +1,16 @@
+[package]
+name = "php2rust-symfonycasts-tailwind-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-symfonycasts-tailwind-bundle; use that crate instead"
+
+[lib]
+name = "tailwind_bundle"
+
+[dependencies]
+php2rs-symfonycasts-tailwind-bundle = { path = "../../crates/tailwind-bundle" }
+
+[lints]
+workspace = true

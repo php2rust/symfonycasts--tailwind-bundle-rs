@@ -11,17 +11,17 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_symfonycasts_tailwind_bundle::dependency_injection::service_objects::{
+    TailwindVersionFinderObject, register_classes,
+};
+use php2rs_symfonycasts_tailwind_bundle::tailwind_version_finder::CLASS as TAILWIND_VERSION_FINDER;
+use php2rs_symfonycasts_tailwind_bundle::{SymfonycastsTailwindBundle, TailwindVersionFinder};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::kernel::BundleInterface as _;
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
-use tailwind_bundle::dependency_injection::service_objects::{
-    TailwindVersionFinderObject, register_classes,
-};
-use tailwind_bundle::tailwind_version_finder::CLASS as TAILWIND_VERSION_FINDER;
-use tailwind_bundle::{SymfonycastsTailwindBundle, TailwindVersionFinder};
 
 use crate::support::fixtures;
 

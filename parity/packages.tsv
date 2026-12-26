@@ -1,6 +1,5 @@
-# Upstream packages, at the version symfony/ux-toolkit v3.6.0's dev install
-# resolves (symfonycasts/tailwind-bundle -> v0.12.0; resolved on
-# 2026-12-15). Checked out at upstream/<package> by
-# scripts/fetch-upstream.sh.
+# Upstream packages, at the latest version (2026-12-25). symfony/ux-toolkit
+# v3.6.0 supports only 0.12, which is on the branch `0.12`. Checked out at
+# upstream/<package> by scripts/fetch-upstream.sh.
 # package	version	reference	repository
 symfonycasts/tailwind-bundle	v1.0.0	9b0afba9144e5f8fbffe01282c054e835bedd0a0	https://github.com/SymfonyCasts/tailwind-bundle.git

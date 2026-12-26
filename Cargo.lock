@@ -2013,6 +2013,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-symfonycasts-tailwind-bundle"
+version = "0.1.0+1.0.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-console",
+ "php2rs-rustfony-finder",
+ "php2rs-rustfony-process",
+ "rstest",
+ "symfony-asset-mapper",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-http-client",
+ "symfony-http-kernel",
+ "symfony-yaml",
+ "tempfile",
+]
+
+[[package]]
 name = "php2rust-curl"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/compatibility-tools?branch=main#9c22f0b3fd234a56b0e730c5f63917718284b735"
@@ -2077,14 +2095,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "php2rust-symfony-console"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#a19b11b5e95a1a92d8800c34c524357fc7374569"
-dependencies = [
- "php2rs-rustfony-console",
-]
-
-[[package]]
 name = "php2rust-symfony-deprecation-contracts"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#a19b11b5e95a1a92d8800c34c524357fc7374569"
@@ -2096,19 +2106,7 @@ dependencies = [
 name = "php2rust-symfonycasts-tailwind-bundle"
 version = "0.1.0"
 dependencies = [
- "php2rust-hash",
- "php2rust-symfony-console",
- "php2rust-value",
- "rstest",
- "symfony-asset-mapper",
- "symfony-config",
- "symfony-dependency-injection",
- "symfony-finder",
- "symfony-http-client",
- "symfony-http-kernel",
- "symfony-process",
- "symfony-yaml",
- "tempfile",
+ "php2rs-symfonycasts-tailwind-bundle",
 ]
 
 [[package]]
@@ -2989,14 +2987,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "symfony-finder"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#a19b11b5e95a1a92d8800c34c524357fc7374569"
-dependencies = [
- "php2rs-rustfony-finder",
-]
-
-[[package]]
 name = "symfony-http-client"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#a19b11b5e95a1a92d8800c34c524357fc7374569"
@@ -3138,14 +3128,6 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#a19b11b5e95a1a92d8800c34c524357fc7374569"
 dependencies = [
  "html5ever",
-]
-
-[[package]]
-name = "symfony-process"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#a19b11b5e95a1a92d8800c34c524357fc7374569"
-dependencies = [
- "php2rs-rustfony-process",
 ]
 
 [[package]]

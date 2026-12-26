@@ -7,11 +7,11 @@ mod tailwind_build_command_test;
 mod tailwind_init_command_test;
 mod tailwind_update_command_test;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::application::{Application, SharedCommand};
+use php2rs_rustfony_console::tester::command_tester::CommandTester;
 use rstest::fixture;
-use symfony_console::ConsoleError;
-use symfony_console::application::{Application, SharedCommand};
-use symfony_console::tester::command_tester::CommandTester;
 use symfony_yaml::Flags;
 use tempfile::TempDir;
 

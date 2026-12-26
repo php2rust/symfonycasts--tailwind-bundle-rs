@@ -4,10 +4,10 @@
 
 use std::path::Path;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_console::command::command::SUCCESS;
+use php2rs_rustfony_console::tester::command_tester::ExecuteOptions;
 use rstest::rstest;
-use symfony_console::command::command::SUCCESS;
-use symfony_console::tester::command_tester::ExecuteOptions;
 use tempfile::TempDir;
 
 use super::{command_tester, path, temp_dir};

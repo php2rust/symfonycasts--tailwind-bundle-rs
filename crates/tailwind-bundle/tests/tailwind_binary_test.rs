@@ -14,13 +14,14 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
-use php_hash::Output;
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::hash;
+use php2rs_compatibility_tools::hash::Output;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_process::Process;
+use php2rs_symfonycasts_tailwind_bundle::tailwind_binary::SharedHttpClient;
+use php2rs_symfonycasts_tailwind_bundle::{Class, TailwindBinary};
 use rstest::rstest;
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
-use symfony_process::Process;
-use tailwind_bundle::tailwind_binary::SharedHttpClient;
-use tailwind_bundle::{Class, TailwindBinary};
 
 use crate::support::{fixtures, serial, tests_dir};
 
@@ -43,7 +44,7 @@ fn client(responses: [Arc<MockResponse>; 2]) -> SharedHttpClient {
 
 /// The `sha256sums.txt` of a release with one binary.
 fn checksums(binary_contents: &str, binary_name: &str) -> Arc<MockResponse> {
-    let hash = php_hash::hash(b"sha256", binary_contents.as_bytes(), Output::Hex).unwrap();
+    let hash = hash::hash(b"sha256", binary_contents.as_bytes(), Output::Hex).unwrap();
     MockResponse::new(
         format!("{}  {binary_name}\n", hash.to_string_lossy()),
         PhpArray::new(),
@@ -61,7 +62,7 @@ fn create_process(
     binary_download_dir: &str,
     version: &str,
     client: SharedHttpClient,
-) -> tailwind_bundle::Result<Process> {
+) -> php2rs_symfonycasts_tailwind_bundle::Result<Process> {
     TailwindBinary::new(
         binary_download_dir,
         &tests_dir(),
@@ -223,7 +224,7 @@ fn testCanBeConstructedWithoutBinaryOrVersion() {
 #[case::getRawVersion(|binary: &TailwindBinary| binary.get_raw_version().map(drop))]
 #[case::isV4(|binary: &TailwindBinary| binary.is_v4().map(drop))]
 fn testThrowsWhenUsedWithoutBinaryOrVersion(
-    #[case] call: fn(&TailwindBinary) -> tailwind_bundle::Result<()>,
+    #[case] call: fn(&TailwindBinary) -> php2rs_symfonycasts_tailwind_bundle::Result<()>,
 ) {
     let error = call(&unconfigured_binary()).unwrap_err();
 
