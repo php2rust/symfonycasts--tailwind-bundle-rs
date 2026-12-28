@@ -54,7 +54,7 @@ impl TailwindExtension {
     }
 
     /// `load($configs, $container)` on the shared container.
-    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> DiResult<()> {
+    fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> DiResult<()> {
         let loader = PhpFileLoader::new(
             shared.clone(),
             Arc::new(FileLocator::new([
@@ -118,7 +118,7 @@ impl ExtensionInterface for TailwindExtension {
         CLASS
     }
 
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> DiResult<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> DiResult<()> {
         with_shared(container, |shared| self.load_shared(configs, shared))
     }
 
@@ -138,7 +138,7 @@ impl ExtensionInterface for TailwindExtension {
     /// `getConfiguration()`: the extension itself.
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CLASS.to_owned())
@@ -146,7 +146,7 @@ impl ExtensionInterface for TailwindExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(TailwindConfiguration))
