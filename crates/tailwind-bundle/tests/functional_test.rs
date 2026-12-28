@@ -34,7 +34,7 @@
 use std::fs;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, php_array};
+use php_value::{PhpArray, Value, php_array};
 use symfony_asset_mapper::compiler::{
     AssetCompilerInterface, CssAssetUrlCompiler, JavaScriptImportPathCompiler, MissingImportMode,
     SourceMappingUrlsCompiler,
@@ -99,7 +99,7 @@ impl TailwindTestKernel {
             "binary_version" => "v3.4.17",
         ];
         TailwindExtension::new()
-            .load(&[config], &mut container)
+            .load(&[Value::from(config)], &mut container)
             .unwrap();
         let tailwind_compiler = container
             .get("tailwind.css_asset_compiler", InvalidBehavior::Exception)
@@ -142,8 +142,10 @@ impl TailwindTestKernel {
         ];
         let compiler = Arc::new(AssetMapperCompiler::new(
             compilers,
-            Box::new(move || -> Arc<dyn AssetMapperInterface> {
-                slot.get().expect("the asset mapper is built").clone()
+            Box::new(move || {
+                let mapper: Arc<dyn AssetMapperInterface> =
+                    slot.get().expect("the asset mapper is built").clone();
+                Ok(mapper)
             }),
         ));
         let factory = Arc::new(CachedMappedAssetFactory::new(
